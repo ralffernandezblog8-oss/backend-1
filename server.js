@@ -16,6 +16,46 @@ app.get("/", (req, res) => {
     });
 
 });
+        
+
+function verifyToken(req, res, next) {
+
+    const authHeader =
+        req.headers.authorization;
+
+    if (!authHeader) {
+
+        return res.status(401).json({
+            success: false,
+            message: "Token required"
+        });
+
+    }
+
+    const token =
+        authHeader.replace("Bearer ", "");
+
+    if (token !== process.env.API_TOKEN) {
+
+        return res.status(403).json({
+            success: false,
+            message: "Invalid token"
+        });
+
+    }
+
+    next();
+}
+
+
+
+
+
+
+
+
+
+
 
 app.get("/api/media", async (req, res) => {
 
@@ -87,7 +127,7 @@ app.get("/api/media/:id", async (req, res) => {
 
 });
 
-app.post("/api/media", async (req, res) => {
+app.post("/api/media",verifyToken, async (req, res) => {
 
     try {
 
@@ -159,7 +199,7 @@ app.post("/api/media", async (req, res) => {
 
 });
 
-app.delete("/api/media/:id", async (req, res) => {
+app.delete("/api/media/:id",verifyToken, async (req, res) => {
 
     const connection = await pool.getConnection();
 
@@ -265,7 +305,7 @@ app.get("/api/gallery/:mediaId", async (req, res) => {
 
 });
 
-app.post("/api/gallery", async (req, res) => {
+app.post("/api/gallery",verifyToken, async (req, res) => {
 
     try {
 
@@ -352,7 +392,7 @@ app.post("/api/gallery", async (req, res) => {
 
 });
 
-app.delete("/api/gallery/:id", async (req, res) => {
+app.delete("/api/gallery/:id",verifyToken, async (req, res) => {
 
     try {
 
