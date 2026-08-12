@@ -58,7 +58,6 @@ function verifyToken(req, res, next) {
             success: false,
             message: "Invalid or expired token"
         });
-
     }
 }
 
@@ -94,14 +93,16 @@ app.post("/api/auth/register", async (req, res) => {
         if (!username || !email || !password) {
             return res.status(400).json({
                 success: false,
-                message: "Username, email and password are required"
+                message:
+                    "Username, email and password are required"
             });
         }
 
         if (password.length < 6) {
             return res.status(400).json({
                 success: false,
-                message: "Password must be at least 6 characters"
+                message:
+                    "Password must be at least 6 characters"
             });
         }
 
@@ -186,9 +187,7 @@ app.post("/api/auth/register", async (req, res) => {
             success: false,
             message: "Registration failed"
         });
-
     }
-
 });
 
 app.post("/api/auth/login", async (req, res) => {
@@ -203,7 +202,8 @@ app.post("/api/auth/login", async (req, res) => {
         if (!username || !password) {
             return res.status(400).json({
                 success: false,
-                message: "Username and password are required"
+                message:
+                    "Username and password are required"
             });
         }
 
@@ -225,7 +225,8 @@ app.post("/api/auth/login", async (req, res) => {
         if (rows.length === 0) {
             return res.status(401).json({
                 success: false,
-                message: "Invalid username or password"
+                message:
+                    "Invalid username or password"
             });
         }
 
@@ -239,7 +240,8 @@ app.post("/api/auth/login", async (req, res) => {
         if (!passwordMatch) {
             return res.status(401).json({
                 success: false,
-                message: "Invalid username or password"
+                message:
+                    "Invalid username or password"
             });
         }
 
@@ -280,9 +282,7 @@ app.post("/api/auth/login", async (req, res) => {
             success: false,
             message: "Login failed"
         });
-
     }
-
 });
 
 app.get(
@@ -329,9 +329,7 @@ app.get(
                 success: false,
                 message: "Failed to load user"
             });
-
         }
-
     }
 );
 
@@ -370,9 +368,7 @@ app.get(
                 success: false,
                 message: "Failed to load media"
             });
-
         }
-
     }
 );
 
@@ -421,9 +417,7 @@ app.get(
                 success: false,
                 message: "Failed to load media"
             });
-
         }
-
     }
 );
 
@@ -445,12 +439,14 @@ app.post(
             if (!title || !link) {
                 return res.status(400).json({
                     success: false,
-                    message: "Title and link are required"
+                    message:
+                        "Title and link are required"
                 });
             }
 
             const finalPrice = price || 0;
             const finalType = type || "photo";
+
             const userId = req.user.id;
 
             const [result] = await pool.query(
@@ -507,9 +503,7 @@ app.post(
                 success: false,
                 message: "Failed to add media"
             });
-
         }
-
     }
 );
 
@@ -552,7 +546,6 @@ app.delete(
                         req.user.id
                     ]
                 );
-
             }
 
             if (result.affectedRows === 0) {
@@ -564,7 +557,6 @@ app.delete(
                     message:
                         "You do not have permission to delete this media"
                 });
-
             }
 
             await connection.query(
@@ -594,15 +586,14 @@ app.delete(
 
             res.status(500).json({
                 success: false,
-                message: "Failed to delete media"
+                message:
+                    "Failed to delete media"
             });
 
         } finally {
 
             connection.release();
-
         }
-
     }
 );
 
@@ -612,8 +603,7 @@ app.get(
 
         try {
 
-            const { mediaId } =
-                req.params;
+            const { mediaId } = req.params;
 
             const [rows] = await pool.query(
                 `
@@ -644,11 +634,10 @@ app.get(
 
             res.status(500).json({
                 success: false,
-                message: "Failed to load gallery"
+                message:
+                    "Failed to load gallery"
             });
-
         }
-
     }
 );
 
@@ -668,7 +657,8 @@ app.post(
             if (!mediaId) {
                 return res.status(400).json({
                     success: false,
-                    message: "Media ID is required"
+                    message:
+                        "Media ID is required"
                 });
             }
 
@@ -680,16 +670,15 @@ app.post(
                 });
             }
 
-            const [mediaRows] =
-                await pool.query(
-                    `
-                    SELECT id
-                    FROM media
-                    WHERE id = ?
-                    LIMIT 1
-                    `,
-                    [mediaId]
-                );
+            const [mediaRows] = await pool.query(
+                `
+                SELECT id
+                FROM media
+                WHERE id = ?
+                LIMIT 1
+                `,
+                [mediaId]
+            );
 
             if (mediaRows.length === 0) {
                 return res.status(404).json({
@@ -698,28 +687,26 @@ app.post(
                 });
             }
 
-            const userId =
-                req.user.id;
+            const userId = req.user.id;
 
-            const [result] =
-                await pool.query(
-                    `
-                    INSERT INTO gallery_photos
-                    (
-                        media_id,
-                        photo,
-                        description,
-                        user_id
-                    )
-                    VALUES (?, ?, ?, ?)
-                    `,
-                    [
-                        mediaId,
-                        photo || "",
-                        description || "",
-                        userId
-                    ]
-                );
+            const [result] = await pool.query(
+                `
+                INSERT INTO gallery_photos
+                (
+                    media_id,
+                    photo,
+                    description,
+                    user_id
+                )
+                VALUES (?, ?, ?, ?)
+                `,
+                [
+                    mediaId,
+                    photo || "",
+                    description || "",
+                    userId
+                ]
+            );
 
             res.status(201).json({
 
@@ -729,24 +716,13 @@ app.post(
                     "Gallery item added successfully",
 
                 gallery: {
-
                     id: result.insertId,
-
                     media_id: mediaId,
-
                     photo: photo || "",
-
-                    description:
-                        description || "",
-
+                    description: description || "",
                     user_id: userId,
-
-                    username:
-                        req.user.username,
-
-                    role:
-                        req.user.role
-
+                    username: req.user.username,
+                    role: req.user.role
                 }
 
             });
@@ -763,9 +739,7 @@ app.post(
                 message:
                     "Failed to add gallery item"
             });
-
         }
-
     }
 );
 
@@ -776,63 +750,48 @@ app.delete(
 
         try {
 
-            const { id } =
-                req.params;
+            const { id } = req.params;
 
             let result;
 
-            if (
-                req.user.role === "admin"
-            ) {
+            if (req.user.role === "admin") {
 
-                [result] =
-                    await pool.query(
-                        `
-                        DELETE FROM gallery_photos
-                        WHERE id = ?
-                        `,
-                        [id]
-                    );
+                [result] = await pool.query(
+                    `
+                    DELETE FROM gallery_photos
+                    WHERE id = ?
+                    `,
+                    [id]
+                );
 
             } else {
 
-                [result] =
-                    await pool.query(
-                        `
-                        DELETE FROM gallery_photos
-                        WHERE id = ?
-                        AND user_id = ?
-                        `,
-                        [
-                            id,
-                            req.user.id
-                        ]
-                    );
-
+                [result] = await pool.query(
+                    `
+                    DELETE FROM gallery_photos
+                    WHERE id = ?
+                    AND user_id = ?
+                    `,
+                    [
+                        id,
+                        req.user.id
+                    ]
+                );
             }
 
-            if (
-                result.affectedRows === 0
-            ) {
+            if (result.affectedRows === 0) {
 
                 return res.status(403).json({
-
                     success: false,
-
                     message:
                         "You do not have permission to delete this gallery item"
-
                 });
-
             }
 
             res.json({
-
                 success: true,
-
                 message:
                     "Gallery item deleted successfully"
-
             });
 
         } catch (error) {
@@ -843,51 +802,36 @@ app.delete(
             );
 
             res.status(500).json({
-
                 success: false,
-
                 message:
                     "Failed to delete gallery item"
-
             });
-
         }
-
     }
 );
 
 app.use((req, res) => {
 
     res.status(404).json({
-
         success: false,
-
-        message:
-            "API route not found"
-
+        message: "API route not found"
     });
 
 });
 
-app.use(
-    (err, req, res, next) => {
+app.use((err, req, res, next) => {
 
-        console.error(
-            "SERVER ERROR:",
-            err
-        );
+    console.error(
+        "SERVER ERROR:",
+        err
+    );
 
-        res.status(500).json({
+    res.status(500).json({
+        success: false,
+        message: "Internal server error"
+    });
 
-            success: false,
-
-            message:
-                "Internal server error"
-
-        });
-
-    }
-);
+});
 
 const PORT =
     process.env.PORT || 3000;
@@ -895,10 +839,8 @@ const PORT =
 app.listen(
     PORT,
     () => {
-
         console.log(
             `Server running on port ${PORT}`
         );
-
     }
 );
